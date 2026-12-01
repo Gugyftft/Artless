@@ -1,0 +1,11 @@
+{
+  "thehindu.com":              {"name": "The Hindu",           "tier": "S+", "reason": "DRAFT, not verified"},
+  "bbc.com":                   {"name": "BBC",                 "tier": "S+", "reason": "DRAFT, not verified"},
+  "indianexpress.com":         {"name": "The Indian Express",  "tier": "S+", "reason": "DRAFT, not verified"},
+  "timesofindia.indiatimes.com": {"name": "The Times of India", "tier": "A",  "reason": "DRAFT, not verified"},
+  "ndtv.com":                  {"name": "NDTV",                "tier": "A",  "reason": "DRAFT, not verified"},
+  "business-standard.com":     {"name": "Business Standard",   "tier": "A",  "reason": "DRAFT, not verified"},
+  "newindianexpress.com":      {"name": "The New Indian Express", "tier": "A", "reason": "DRAFT, not verified"},
+  "theweek.in":                {"name": "The Week",            "tier": "B",  "reason": "DRAFT, not verified"},
+  "inshorts.com":              {"name": "Inshorts",            "tier": "C",  "reason": "Aggregator. Rewrites other outlets' stories"}
+}
