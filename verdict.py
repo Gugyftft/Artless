@@ -1,6 +1,6 @@
 from nltk.stem import PorterStemmer
 
-from factcheck import search_factchecks
+from factcheck import search_smart
 from preprocess import clean_text
 
 from datetime import datetime
@@ -65,7 +65,7 @@ def summarize(matched):
 
 def check(claim):
     seen, results = set(), []
-    for c in search_factchecks(claim):
+    for c in search_smart(claim):
         for rev in c.get("claimReview", []):
             if rev["url"] in seen:
                 continue
