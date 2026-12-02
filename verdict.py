@@ -51,8 +51,10 @@ def summarize(matched):
     scored = [r for r in matched if r["rating"] in VALUE]
     if not scored:
         return 50, "Can't say"
-    if len(scored) == 1 and scored[0]["media"]:
-        return 50, "Can't say (1 fact-check, about a viral post)"
+    about_claim = [r for r in scored if not r["media"]]
+    if not about_claim:
+        return 50, f"Can't say ({len(scored)} fact-check(s), all about a viral post)"
+    scored = about_claim
     total = sum(r["score"] for r in scored)
     score = round(sum(VALUE[r["rating"]] * r["score"] for r in scored) / total)
     if score < 50:
