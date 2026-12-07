@@ -88,11 +88,11 @@ def check(claim):
     seen, results = set(), []
     for c in search_smart(claim):
         for rev in c.get("claimReview", []):
-            if rev["url"] in seen:
+            if not rev.get("url") or rev["url"] in seen:
                 continue
             seen.add(rev["url"])
             results.append({
-                "publisher": rev["publisher"]["name"],
+                "publisher": rev.get("publisher", {}).get("name") or rev.get("publisher", {}).get("site") or "Unknown",
                 "rating": normalize_rating(rev.get("textualRating")),
                 "raw": rev.get("textualRating"),
                 "claim": c.get("text", ""),
