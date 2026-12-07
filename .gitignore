@@ -6,3 +6,4 @@ results.csv
 results.txt
 misses.txt
 fonts/**/*.ttf
+.venv-test/
