@@ -10,7 +10,7 @@
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:dark}
 body{font-family:system-ui,sans-serif;max-width:1000px;margin:auto;padding:16px;color:#eaeaea;background:#121212;font-size:18px;line-height:1.5}
-#logo{margin:0 0 8px;text-align:center;font-family:"Luxurious Script",cursive;font-weight:400;font-size:64px;line-height:1.1}
+#logo{margin:0 0 8px;text-align:center;font-family:"Luxurious Script",cursive;font-weight:400;font-size:72px;line-height:1.1}
 h3{font-size:20px}
 input,button{font-family:Inter,system-ui,sans-serif;display:block;width:100%;max-width:600px;padding:14px;font-size:18px;box-sizing:border-box;border:1px solid #555;border-radius:6px;background:#1e1e1e;color:#eaeaea}
 button{margin-top:8px;background:#2d4a7a;border-color:#4a6fa5;font-weight:bold}
@@ -40,16 +40,6 @@ a{color:#8ab4f8}
 <div id="out"></div>
 <button id="top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>
- [...row].forEach((c, x) => {
-      if (c !== "#") return;
-      const r = document.createElementNS(ns, "rect");
-      r.setAttribute("x", i * 7 + x); r.setAttribute("y", top + y);
-      r.setAttribute("width", 1); r.setAttribute("height", 1);
-      svg.appendChild(r);
-    }));
-  });
-  document.getElementById("logo").appendChild(svg);
-})();
 const topBtn = document.getElementById("top");
 window.addEventListener("scroll", () => topBtn.classList.toggle("show", window.scrollY > 300), { passive: true });
 topBtn.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
