@@ -3,8 +3,8 @@ import csv, re, subprocess, sys
 PAT = re.compile(r"(\d+)\s*/\s*100\s*-\s*(.+)")
 
 def run(claim):
-    p = subprocess.run([sys.executable, "verdict.py"], input=claim + "\n",
-                       capture_output=True, text=True, timeout=120)
+    p = subprocess.run([sys.executable, "-X", "utf8", "verdict.py"], input=claim + "\n",
+                       capture_output=True, text=True, encoding="utf-8", timeout=120)
     m = PAT.search(p.stdout)
     if not m:
         return None, "NO OUTPUT", p.stdout[-200:] + p.stderr[-200:]

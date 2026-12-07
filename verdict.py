@@ -1,5 +1,5 @@
 from nltk.stem import PorterStemmer
-
+import re
 from factcheck import search_smart
 from preprocess import clean_text
 
@@ -8,9 +8,10 @@ from datetime import datetime
 stemmer = PorterStemmer()
 
 FALSE_WORDS = ("false", "fake", "incorrect", "pants on fire", "no evidence",
-               "not true", "not accurate", "do not", "does not")
+               "not true", "not accurate", "do not", "does not",
+               "untrue", "inaccurate", "not correct")
 MIXED_WORDS = ("misleading", "missing context", "mixture", "partly",
-               "unproven", "satire", "mostly")
+               "unproven", "satire", "mostly", "half")
 TRUE_WORDS = ("true", "correct", "accurate")
 MEDIA = {"video", "photo", "imag", "clip", "viral", "screenshot",
          "post", "messag", "graphic"}
@@ -26,8 +27,28 @@ def overlap(claim, other):
     return len(a & b) / len(a) if a else 0.0
 
 
+GENERIC = words("lok sabha rajya parliament bill pass vote amendment government law")
+
+
+def same_subject(claim, other):
+    if negated(claim) != negated(other):
+        return False
+    specific = words(claim) - GENERIC
+    return not specific or len(specific & words(other)) / len(specific) >= 0.5
+
+
+NEGATIONS = {"not", "no", "never", "denied", "denies", "deny", "without", "cannot", "didn't", "doesn't", "isn't", "wasn't"}
+
+
+def negated(text):
+    t = text.lower().replace("’", "'")
+    return bool(set(re.findall(r"[a-z']+", t)) & NEGATIONS) or "n't" in t
+
+
 def normalize_rating(text):
     t = (text or "").lower()
+    if t.strip() == "altered":
+        return "false"
     if any(k in t for k in FALSE_WORDS):
         return "false"
     if any(k in t for k in MIXED_WORDS):
@@ -75,7 +96,7 @@ def check(claim):
                 "rating": normalize_rating(rev.get("textualRating")),
                 "raw": rev.get("textualRating"),
                 "claim": c.get("text", ""),
-                "score": overlap(claim, c.get("text", "")),
+                "score": overlap(claim, c.get("text", "")) if same_subject(claim, c.get("text", "")) else 0.0,
                 "url": rev["url"],
                 "date": fmt_date(rev.get("reviewDate")),
                 "media": about_media(claim, c.get("text", "")),

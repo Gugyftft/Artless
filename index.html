@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artless</title>
+<meta name="theme-color" content="#121212">
+<style>
+@font-face{font-family:"Luxurious Script";src:url(fonts/luxurious-script.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark}
+body{font-family:system-ui,sans-serif;max-width:1000px;margin:auto;padding:16px;color:#eaeaea;background:#121212;font-size:18px;line-height:1.5}
+#logo{margin:0 0 8px;text-align:center;font-family:"Luxurious Script",cursive;font-weight:400;font-size:64px;line-height:1.1}
+h3{font-size:20px}
+input,button{font-family:Inter,system-ui,sans-serif;display:block;width:100%;max-width:600px;padding:14px;font-size:18px;box-sizing:border-box;border:1px solid #555;border-radius:6px;background:#1e1e1e;color:#eaeaea}
+button{margin-top:8px;background:#2d4a7a;border-color:#4a6fa5;font-weight:bold}
+.v{padding:14px;margin:16px 0;font-weight:bold;font-size:22px;border-left:8px solid;background-image:linear-gradient(45deg,rgba(0,0,0,.28) 25%,transparent 25%,transparent 50%,rgba(0,0,0,.28) 50%,rgba(0,0,0,.28) 75%,transparent 75%,transparent);background-size:40px 40px;animation:slide 1.2s linear infinite}
+.fake{border-color:#ef5350;background-color:#3b1a1a}
+.true{border-color:#66bb6a;background-color:#17301d}
+.cant{border-color:#9e9e9e;background-color:#2a2a2a}
+@keyframes slide{from{background-position:0 0}to{background-position:40px 0}}
+@media (prefers-reduced-motion:reduce){.v{animation:none}}
+.note{display:block;color:#aaa;font-size:15px;margin:4px 0}
+#top{position:fixed;right:16px;bottom:16px;width:52px;height:52px;max-width:none;margin:0;padding:0;border-radius:50%;display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#top.show{display:flex}
+.card{border:1px solid #3a3a3a;background:#1e1e1e;padding:12px;border-radius:6px}
+.card p{margin:8px 0}
+a{color:#8ab4f8}
+.r-false{color:#ff5a1f;font-style:italic}
+.r-true{color:#39ff14;font-style:italic}
+.r-false,.r-true,.r-mixed,.r-unknown{text-transform:capitalize}
+.r-mixed{color:#808080;font-style:italic}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+</style>
+</head>
+<body>
+<h1 id="logo">Artless</h1>
+<input id="q" placeholder="Type a claim" onkeydown="if(event.key==='Enter')go()">
+<button onclick="go()">Check</button>
+<div id="out"></div>
+<button id="top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>
+ [...row].forEach((c, x) => {
+      if (c !== "#") return;
+      const r = document.createElementNS(ns, "rect");
+      r.setAttribute("x", i * 7 + x); r.setAttribute("y", top + y);
+      r.setAttribute("width", 1); r.setAttribute("height", 1);
+      svg.appendChild(r);
+    }));
+  });
+  document.getElementById("logo").appendChild(svg);
+})();
+const topBtn = document.getElementById("top");
+window.addEventListener("scroll", () => topBtn.classList.toggle("show", window.scrollY > 300), { passive: true });
+topBtn.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function card(r) {
+  const c = el("div", undefined, "card");
+  const h = el("b", r.publisher + ": ");
+  h.appendChild(el("span", r.rating, "r-" + r.rating));
+  c.appendChild(h);
+  if (r.raw && r.raw.toLowerCase() !== r.rating) c.appendChild(el("small", 'Their rating: "' + r.raw + '"', "note"));
+  c.appendChild(el("p", r.claim));
+  if (r.url.startsWith("http")) {
+    const a = el("a", "Read the fact-check");
+    a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+    c.appendChild(a);
+  }
+  return c;
+}
+function show(d) {
+  const out = document.getElementById("out");
+  out.textContent = "";
+  const cls = d.label === "Likely Fake" ? "fake" : d.label === "Likely True" ? "true" : "cant";
+  out.appendChild(el("div", d.score + " / 100 - " + d.label, "v " + cls));
+  if (!d.matched.length) {
+    out.appendChild(el("p", "0 fact-checks matched. Not finding one doesn't make a claim true or false. Search the web and compare sources."));
+  }
+  const g1 = el("div", undefined, "grid");
+  d.matched.forEach(r => g1.appendChild(card(r)));
+  out.appendChild(g1);
+  if (d.related.length) {
+    out.appendChild(el("h3", "Related, not a match"));
+    const g2 = el("div", undefined, "grid");
+    d.related.forEach(r => g2.appendChild(card(r)));
+    out.appendChild(g2);
+  }
+}
+async function go() {
+  const claim = document.getElementById("q").value.trim();
+  if (!claim) return;
+  const out = document.getElementById("out");
+  out.textContent = "Checking...";
+  try {
+    const r = await fetch("/check?claim=" + encodeURIComponent(claim));
+    if (!r.ok) throw new Error(r.status);
+    show(await r.json());
+  } catch (e) {
+    out.textContent = "Something went wrong. Try again.";
+  }
+}
+</script>
+</body>
+</html>
