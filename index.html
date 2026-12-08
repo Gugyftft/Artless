@@ -106,6 +106,7 @@ async function go() {
   out.textContent = "Checking...";
   try {
     const r = await fetch("/check?claim=" + encodeURIComponent(claim));
+    if (r.status === 429) { out.textContent = "We're a little busy. Please try again in a minute."; return; }
     if (!r.ok) throw new Error(r.status);
     show(await r.json());
   } catch (e) {
