@@ -37,7 +37,7 @@ def same_subject(claim, other):
     return not specific or len(specific & words(other)) / len(specific) >= 0.5
 
 
-NEGATIONS = {"not", "no", "never", "denied", "denies", "deny", "without", "cannot", "didn't", "doesn't", "isn't", "wasn't"}
+NEGATIONS = {"not", "no", "never", "denied", "denies", "deny", "without", "cannot", "didn't", "doesn't", "isn't", "wasn't", "dont", "doesnt", "didnt", "isnt", "wasnt", "cant",}
 
 
 def negated(text):
@@ -75,7 +75,9 @@ def summarize(matched):
     about_claim = [r for r in scored if not r["media"]]
     if not about_claim:
         return 50, f"Can't say ({len(scored)} fact-check(s), all about a viral post)"
-    scored = about_claim
+    scored = [r for r in about_claim if r["score"] == 1.0]
+    if not scored:
+        return 50, "Similar fact-checks found:"
     total = sum(r["score"] for r in scored)
     score = round(sum(VALUE[r["rating"]] * r["score"] for r in scored) / total)
     if score < 50:

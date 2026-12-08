@@ -35,9 +35,27 @@ a{color:#8ab4f8}
 </head>
 <body>
 <h1 id="logo">Artless</h1>
-<input id="q" placeholder="Type a claim" onkeydown="if(event.key==='Enter')go()">
+<input id="q" type="search" placeholder="Type a claim" onkeydown="if(event.key==='Enter')go()">
 <button onclick="go()">Check</button>
-<div id="out"></div>
+<div id="out">
+  <div class="note" style="max-width:600px">
+    <p>ⓘ <b>For best results:</b></p>
+    <ol style="padding-left:22px">
+      <li>Please type one short claim.</li>
+      <li>Your search should answer these questions:
+  <ul style="padding-left:20px">
+    <li>Who is the subject?</li>
+    <li>What is the topic?</li>
+    <li>Where? (if it matters)</li>
+  </ul>
+</li>
+      <li>Kindly check the spelling.</li>
+    </ol>
+    <p><b>Can't say:</b> we couldn't reach a verdict.<br>
+    <b>Similar fact-checks found:</b> please read them to decide.</p>
+    <p><b>Please note:</b> Artless compares words with published fact-checks and can make mistakes. Kindly check the sources before sharing.</p>
+  </div>
+</div>
 <button id="top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>
 const topBtn = document.getElementById("top");
@@ -67,7 +85,7 @@ function show(d) {
   const out = document.getElementById("out");
   out.textContent = "";
   const cls = d.label === "Likely Fake" ? "fake" : d.label === "Likely True" ? "true" : "cant";
-  out.appendChild(el("div", d.score + " / 100 - " + d.label, "v " + cls));
+  out.appendChild(el("div", cls === "cant" ? d.label : d.score + " / 100 - " + d.label, "v " + cls));
   if (!d.matched.length) {
     out.appendChild(el("p", "0 fact-checks matched. Not finding one doesn't make a claim true or false. Search the web and compare sources."));
   }
