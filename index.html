@@ -31,15 +31,39 @@ a{color:#8ab4f8}
 .r-false,.r-true,.r-mixed,.r-unknown{text-transform:capitalize}
 .r-mixed{color:#808080;font-style:italic}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+/* SCI-FI THEME: delete this block to undo */
+body{background:#08090b linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/100% 28px;font-family:ui-monospace,Consolas,monospace;font-size:16px}
+input,button{max-width:600px;border-radius:2px;font-family:ui-monospace,Consolas,monospace}
+input{background:#0f1114;border-color:#2c3138}
+input:focus{outline:none;border-color:#ff5a00}
+button{background:#ff5a00;border-color:#ff5a00;color:#0a0a0a;text-transform:uppercase;letter-spacing:3px}
+.v,.grid{max-width:600px}
+.v{animation:none;background-image:none;border:1px solid;border-left-width:4px;font-size:18px;text-transform:uppercase;letter-spacing:1px}
+.fake{background:#1c0b0b}.true{background:#0b180f}.cant{border-color:#ff5a00;background:#160e08}
+h3{font-size:13px;color:#8b929c;text-transform:uppercase;letter-spacing:2px}
+.card{box-sizing:border-box;border-radius:0;border-color:#262a31;background:linear-gradient(#ff5a00,#ff5a00) 0 0/14px 1px no-repeat,linear-gradient(#ff5a00,#ff5a00) 0 0/1px 14px no-repeat,linear-gradient(#ff5a00,#ff5a00) 100% 100%/14px 1px no-repeat,linear-gradient(#ff5a00,#ff5a00) 100% 100%/1px 14px no-repeat,#0f1114}
+a{color:#ff8a45}
+.r-false{color:#ff4d4d}
+#top{border-radius:2px}
+#logo{font-family:ui-monospace,Consolas,monospace;font-size:36px;font-weight:700;text-transform:uppercase;letter-spacing:10px;padding:12px 0}
+#logo a{color:inherit;text-decoration:none}
+.v.cant{border-color:#8b929c;background:#141619}
+input[type=search]::-webkit-search-cancel-button{opacity:1!important}
+input[type=search]:placeholder-shown::-webkit-search-cancel-button{opacity:0!important;pointer-events:none}
+input,button{transition:border-color .2s,filter .2s,transform .1s}
+button:active{transform:scale(.98);filter:brightness(1.2)}
+.v,.card,#out>.note{animation:in .3s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.v,.card,#out>.note{animation:none}input,button{transition:none}}
 </style>
 </head>
 <body>
-<h1 id="logo">Artless</h1>
-<input id="q" type="search" placeholder="Type news to check if it's fake" onkeydown="if(event.key==='Enter')go()">
+<h1 id="logo"><a href="/">Artless</a></h1>
+<input id="q" type="search" placeholder="Check if news is fake" onkeydown="if(event.key==='Enter')go()">
 <button onclick="go()">Check</button>
 <div id="out">
   <div class="note" style="max-width:600px">
-    <p>ⓘ <b>For best results:</b></p>
+    <p><span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:#ff5a00;color:#08090b;text-align:center;font:bold 17px/24px Georgia,serif;margin-right:8px">i</span><b>For best results:</b></p>
     <ol style="padding-left:22px">
       <li>Please type one short claim.</li>
       <li>Your search should answer these questions:
@@ -53,7 +77,7 @@ a{color:#8ab4f8}
     </ol>
     <p><b>Can't say:</b> we couldn't reach a verdict.<br>
     <b>Similar fact-checks found:</b> please read them to decide.</p>
-    <p><b>Please note:</b> Artless compares words with published fact-checks and can make mistakes. No verdict doesn't mean the news is true. No verdict doesn't mean the news is true. Kindly check the sources before sharing.</p>
+    <p><b>Please note:</b> Artless compares words with published fact-checks and can make mistakes. No verdict doesn't mean the news is true. Kindly check the sources before sharing.</p>
   </div>
 </div>
 <button id="top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -85,7 +109,9 @@ function show(d) {
   const out = document.getElementById("out");
   out.textContent = "";
   const cls = d.label === "Likely Fake" ? "fake" : d.label === "Likely True" ? "true" : "cant";
-  out.appendChild(el("div", cls === "cant" ? d.label : d.score + " / 100 - " + d.label, "v " + cls));
+  const banner = el("div", cls === "cant" ? d.label : d.score + " / 100 - " + d.label, "v " + cls);
+  if (cls !== "cant") { const hue = Math.round(d.score * 1.2); banner.style.borderColor = "hsl(" + hue + ",85%,55%)"; banner.style.background = "hsl(" + hue + ",50%,9%)"; }
+  out.appendChild(banner);
   if (!d.matched.length) {
     out.appendChild(el("p", "0 fact-checks matched. Not finding one doesn't make a claim true or false. Search the web and compare sources."));
   }
