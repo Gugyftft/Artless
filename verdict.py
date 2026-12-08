@@ -74,7 +74,7 @@ def summarize(matched):
         return 50, "Can't say"
     about_claim = [r for r in scored if not r["media"]]
     if not about_claim:
-        return 50, f"Can't say ({len(scored)} fact-check(s), all about a viral post)"
+        return 50, "Similar fact-checks found:"
     scored = [r for r in about_claim if r["score"] == 1.0]
     if not scored:
         return 50, "Similar fact-checks found:"
