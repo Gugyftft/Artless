@@ -125,7 +125,7 @@ def full_name(short):
                 return name
     return None
 
-from verdict import check, summarize
+
 
 def expand(claim):
     if claim.isupper():
