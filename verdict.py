@@ -1,7 +1,7 @@
 from nltk.stem import PorterStemmer
 import re
 from factcheck import search_smart
-from preprocess import clean_text
+from preprocess import STOPWORDS
 
 from datetime import datetime
 
@@ -11,15 +11,21 @@ FALSE_WORDS = ("false", "fake", "incorrect", "pants on fire", "no evidence",
                "not true", "not accurate", "do not", "does not",
                "untrue", "inaccurate", "not correct")
 MIXED_WORDS = ("misleading", "missing context", "mixture", "partly",
-               "unproven", "satire", "mostly", "half")
+               "unproven", "mostly", "half")
 TRUE_WORDS = ("true", "correct", "accurate")
 MEDIA = {"video", "photo", "imag", "clip", "viral", "screenshot",
          "post", "messag", "graphic"}
 VALUE = {"true": 100, "mixed": 50, "false": 0}
+NAMES = {"false": "False", "mixed": "Mixed", "true": "True"}
 
 
 def words(text):
-    return {stemmer.stem(w) for w in clean_text(text).split()}
+    """Words that matter. Numbers stay, so G20 and 2023 are not thrown away."""
+    t = re.sub(r"(?<=\d),(?=\d)", "", text.lower())
+    for n, w in enumerate("three four five six seven eight nine ten".split(), 3):
+        t = re.sub(rf"\b{w}\b", str(n), t)
+    return {stemmer.stem(w) for w in re.findall(r"[a-z0-9]+", t)
+            if w not in STOPWORDS and (len(w) > 2 or any(c.isdigit() for c in w))}
 
 
 def overlap(claim, other):
@@ -68,23 +74,33 @@ def about_media(claim, fc_claim):
     return bool((words(fc_claim) & MEDIA) - words(claim))
 
 
+SPEECH = re.compile(r"\b(said|says|saying|stated|quoted|tweeted|wrote)\b", re.I)
+
+
+def about_quote(claim, fc_claim):
+    """True if the fact-check is about words someone said, but the user didn't ask about words."""
+    has_quote = any(q in fc_claim for q in '"\u201c\u2018')
+    return bool(has_quote and SPEECH.search(fc_claim) and not SPEECH.search(claim))
+
+
 def summarize(matched):
-    scored = [r for r in matched if r["rating"] in VALUE]
-    if not scored:
-        return 50, "Can't say"
-    about_claim = [r for r in scored if not r["media"]]
-    if not about_claim:
-        return 50, "Similar fact-checks found:"
-    scored = [r for r in about_claim if r["score"] == 1.0]
-    if not scored:
-        return 50, "Similar fact-checks found:"
-    total = sum(r["score"] for r in scored)
-    score = round(sum(VALUE[r["rating"]] * r["score"] for r in scored) / total)
-    if score < 50:
-        return score, "Likely Fake"
-    if score > 50:
-        return score, "Likely True"
-    return score, "Can't say"
+    """Report only what fact-checkers said. No score, no guessing."""
+    if not matched:
+        return {"kind": "none", "label": "No fact-check found"}
+    strong = [r for r in matched
+              if r["rating"] in VALUE and not r["media"] and r["score"] == 1.0]
+    if not strong:
+        return {"kind": "similar", "label": "Similar fact-checks found. Read them to decide."}
+    n = len(strong)
+    counts = {k: sum(r["rating"] == k for r in strong) for k in VALUE}
+    for k in ("false", "mixed", "true"):
+        if counts[k] == n:
+            plural = "match" if n == 1 else "matches"
+            if k == "mixed":
+                return {"kind": "mixed", "label": f"Fact-checkers rated a similar claim: Mixed ({n} of {n} {plural})"}
+            return {"kind": k, "label": f"Fact-checkers rated a similar claim: {NAMES[k]} ({n} of {n} {plural})"}
+    parts = ", ".join(f"{counts[k]} {NAMES[k]}" for k in ("false", "mixed", "true") if counts[k])
+    return {"kind": "split", "label": f"Fact-checkers disagree on similar claims: {parts}"}
 
 def check(claim):
     seen, results = set(), []
@@ -98,7 +114,7 @@ def check(claim):
                 "rating": normalize_rating(rev.get("textualRating")),
                 "raw": rev.get("textualRating"),
                 "claim": c.get("text", ""),
-                "score": overlap(claim, c.get("text", "")) if same_subject(claim, c.get("text", "")) else 0.0,
+                "score": overlap(claim, c.get("text", "")) if same_subject(claim, c.get("text", "")) and not about_quote(claim, c.get("text", "")) else 0.0,
                 "url": rev["url"],
                 "date": fmt_date(rev.get("reviewDate")),
                 "media": about_media(claim, c.get("text", "")),
@@ -111,11 +127,10 @@ if __name__ == "__main__":
     results = check(claim)
     matched = [r for r in results if r["score"] >= 0.6]
     related = [r for r in results if r["score"] < 0.6][:3]
-    score, label = summarize(matched)
-    print(f"\n{score} / 100 - {label}")
-    
+    print(f"\n{summarize(matched)['label']}")
+
     if not matched:
-        print("0 fact-checks matched. Not finding one doesn't make a claim true or false.")
+        print("Not finding one doesn't make a claim true or false.")
         print("Search the web yourself and compare sources. Don't rely only on this app.")
 
     print(f"\nMATCHING FACT-CHECKS ({len(matched)})")

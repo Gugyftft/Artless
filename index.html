@@ -76,11 +76,10 @@ button:active{transform:scale(.98);filter:brightness(1.2)}
       <li>Kindly check the spelling.</li>
     </ol>
     <p><br><b><u>What the results mean:</u></b><br>
-- <b>Similar fact-checks found:</b> Read them to decide.<br>
-- <b>Can't say:</b> We don't know. It may be true or false.<br>
-- <b>Likely Fake:</b> The news is probably not true. Check the source.<br>
-- <b>Likely True:</b> The news is probably true. Check the source.</p>
-    <p><br><b>Please note:</b> Artless compares words with published fact-checks and can make mistakes. No result doesn't mean the news is true. Kindly check the sources before sharing.</p>
+- <b>Fact-checkers rated a similar claim:</b> We show what they said (False, Mixed or True). Open the links.<br>
+- <b>Similar fact-checks found:</b> Related, but not exact. Read them to decide.<br>
+- <b>No fact-check found:</b> Nobody we can search has rated this. It may be true or false.</p>
+    <p><br><b>Please note:</b> Artless only repeats what fact-checkers have published. It matches by words and can make mistakes. No result doesn't mean the news is true. Kindly check the sources before sharing.</p>
   </div>
 </div>
 <button id="top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -100,6 +99,7 @@ function card(r) {
   h.appendChild(el("span", r.rating, "r-" + r.rating));
   c.appendChild(h);
   if (r.raw && r.raw.toLowerCase() !== r.rating) c.appendChild(el("small", 'Their rating: "' + r.raw + '"', "note"));
+  if (r.date) c.appendChild(el("small", "Fact-checked: " + r.date, "note"));
   c.appendChild(el("p", r.claim));
   if (r.url.startsWith("http")) {
     const a = el("a", "Read the fact-check");
@@ -111,13 +111,15 @@ function card(r) {
 function show(d) {
   const out = document.getElementById("out");
   out.textContent = "";
-  const cls = d.label === "Likely Fake" ? "fake" : d.label === "Likely True" ? "true" : "cant";
-  const banner = el("div", cls === "cant" ? d.label : d.score + " / 100 - " + d.label, "v " + cls);
-  if (cls !== "cant") { const hue = Math.round(d.score * 1.2); banner.style.borderColor = "hsl(" + hue + ",85%,55%)"; banner.style.background = "hsl(" + hue + ",50%,9%)"; }
-  out.appendChild(banner);
-  if (!d.matched.length) {
-    out.appendChild(el("p", "0 fact-checks matched. Not finding one doesn't make a claim true or false. Search the web and compare sources."));
+  const cls = d.kind === "false" ? "fake" : d.kind === "true" ? "true" : "cant";
+  out.appendChild(el("div", d.label, "v " + cls));
+  if (d.kind === "none" || d.kind === "similar") {
+    out.appendChild(el("p", "Not finding a match doesn't make a claim true or false. Compare sources before sharing."));
   }
+  const g = el("a", "Search on Google");
+  g.href = "https://www.google.com/search?q=" + encodeURIComponent(document.getElementById("q").value.trim() + " fact check");
+  g.target = "_blank"; g.rel = "noopener";
+  out.appendChild(g);
   const g1 = el("div", undefined, "grid");
   d.matched.forEach(r => g1.appendChild(card(r)));
   out.appendChild(g1);
@@ -136,6 +138,7 @@ async function go() {
   try {
     const r = await fetch("/check?claim=" + encodeURIComponent(claim));
     if (r.status === 429) { out.textContent = "We're a little busy. Please try again in a minute."; return; }
+    if (r.status === 503) { out.textContent = "The fact-check service isn't answering right now. Please try again later."; return; }
     if (!r.ok) throw new Error(r.status);
     show(await r.json());
   } catch (e) {

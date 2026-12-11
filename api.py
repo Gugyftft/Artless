@@ -3,8 +3,10 @@ import time
 from collections import deque
 from functools import lru_cache
 
+import requests
+
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from verdict import check, summarize
@@ -42,8 +44,13 @@ def check_claim(request: Request, claim: str = Query(max_length=300)):
     ip = request.headers.get("x-forwarded-for", request.client.host).split(",")[0].strip()
     if not allow(ip):
         raise HTTPException(429)
-    results = cached_check(" ".join(claim.lower().split()))
+    try:
+        results = cached_check(" ".join(claim.lower().split()))
+    except requests.RequestException:
+        return JSONResponse(
+            {"error": "The fact-check service isn't answering right now. Please try again later."},
+            status_code=503,
+        )
     matched = [r for r in results if r["score"] >= 0.6]
     related = [r for r in results if r["score"] < 0.6][:3]
-    score, label = summarize(matched)
-    return {"score": score, "label": label, "matched": matched, "related": related}
+    return {**summarize(matched), "matched": matched, "related": related}
