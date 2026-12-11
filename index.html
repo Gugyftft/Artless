@@ -104,6 +104,11 @@ body{max-width:600px}
 </div>
 <button id="top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>
+const sup = document.getElementById("support");
+if (matchMedia("(pointer:coarse)").matches) {
+  sup.href = "upi://pay?pa=gugyftft@ptyes&pn=Artless&cu=INR";
+  sup.addEventListener("click", () => setTimeout(() => { if (!document.hidden) location.hash = "donate"; }, 1500));
+}
 const topBtn = document.getElementById("top");
 window.addEventListener("scroll", () => topBtn.classList.toggle("show", window.scrollY > 300), { passive: true });
 topBtn.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
