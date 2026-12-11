@@ -102,9 +102,50 @@ def summarize(matched):
     parts = ", ".join(f"{counts[k]} {NAMES[k]}" for k in ("false", "mixed", "true") if counts[k])
     return {"kind": "split", "label": f"Fact-checkers disagree on similar claims: {parts}"}
 
+import json
+from functools import lru_cache
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+SMALL = {"of", "the", "and", "for", "in", "on"}
+
+@lru_cache(maxsize=500)
+def full_name(short):
+    query = urlencode({"action": "query", "list": "search", "srsearch": short, "srlimit": 10, "format": "json"})
+    req = Request("https://en.wikipedia.org/w/api.php?" + query,
+                  headers={"User-Agent": "Artless/1.0 (https://github.com/Gugyftft/Artless)"})
+    with urlopen(req, timeout=2) as r:
+        hits = json.load(r)["query"]["search"]
+    for hit in hits:
+        name = hit["title"].split(" (")[0]
+        parts = re.findall(r"[A-Za-z0-9]+", name)
+        for p in (parts, [w for w in parts if w.lower() not in SMALL]):
+            if "".join(w[0] for w in p).upper() == short:
+                return name
+    return None
+
+def expand(claim):
+    if claim.isupper():
+        return claim
+    for short in set(re.findall(r"\b[A-Z]{2,6}\b", claim)):
+        try:
+            name = full_name(short)
+        except Exception:
+            name = None
+        if name:
+            claim = re.sub(rf"\b{short}\b", name, claim)
+    return claim
+
+def score(claim, fc):
+    return overlap(claim, fc) if same_subject(claim, fc) and not about_quote(claim, fc) else 0.0
+
 def check(claim):
     seen, results = set(), []
-    for c in search_smart(claim):
+    longer = expand(claim)
+    found = list(search_smart(claim))
+    if longer != claim:
+        found += search_smart(longer)
+    for c in found:
         for rev in c.get("claimReview", []):
             if not rev.get("url") or rev["url"] in seen:
                 continue
@@ -114,7 +155,7 @@ def check(claim):
                 "rating": normalize_rating(rev.get("textualRating")),
                 "raw": rev.get("textualRating"),
                 "claim": c.get("text", ""),
-                "score": overlap(claim, c.get("text", "")) if same_subject(claim, c.get("text", "")) and not about_quote(claim, c.get("text", "")) else 0.0,
+                "score": max(score(claim, c.get("text", "")), score(longer, c.get("text", ""))),
                 "url": rev["url"],
                 "date": fmt_date(rev.get("reviewDate")),
                 "media": about_media(claim, c.get("text", "")),
