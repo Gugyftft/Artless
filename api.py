@@ -1,7 +1,6 @@
 import threading
 import time
 from collections import deque
-from functools import lru_cache
 
 import requests
 
@@ -27,11 +26,6 @@ def allow(ip):
             return False
         hits.append((now, ip))
         return True
-
-
-@lru_cache(maxsize=500)
-def cached_check(claim):
-    return check(claim)
 
 
 @app.get("/")

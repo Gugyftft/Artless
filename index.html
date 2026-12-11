@@ -69,6 +69,9 @@ body{max-width:600px}
 details{max-width:600px;margin:0 0 14px}
 summary{cursor:pointer;color:#ff8a45}
 .note ol,.note p:first-child{color:#fff}
+.shine{background:linear-gradient(90deg,#ff8a45 40%,#fff 50%,#ff8a45 60%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.6s ease-in-out .6s 2}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.shine{animation:none;color:#ff8a45;background:none}}
 </style>
 </head>
 <body>
@@ -148,8 +151,11 @@ function show(d) {
   if (words.length < 2) out.appendChild(el("p", 'Too short to check. Add who did what, like "RBI banned 500 rupee notes".', "note"));
   if (d.kind === "none" || d.kind === "similar") {
     out.appendChild(el("p", "Not finding a match doesn't make a claim true or false. Compare sources before sharing."));
+
     const t = el("details");
-    t.appendChild(el("summary", "Tips for better results"));
+    const s = el("summary");
+    s.appendChild(el("span", "Tips for better results", "shine"));
+    t.appendChild(s);
     t.appendChild(tips.cloneNode(true));
     out.appendChild(t);
   }
