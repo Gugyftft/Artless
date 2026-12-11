@@ -63,10 +63,14 @@ button:active{transform:scale(.98);filter:brightness(1.2)}
 @keyframes pulse{0%,50%,100%{text-shadow:none}25%,75%{color:#ff8080;text-shadow:0 0 6px #ff4d4d,0 0 14px #ff4d4d}}
 @media (prefers-reduced-motion:reduce){.r-false{animation:none}}
 body{max-width:600px}
+#support{display:block;text-align:center;font-size:13px;color:#8b929c;margin:-8px 0 16px;letter-spacing:1px}
+#donate{max-width:600px;margin:48px 0 96px;text-align:center}
+#donate img{display:block;width:100%;max-width:300px;margin:16px auto;border-radius:8px}
 </style>
 </head>
 <body>
 <h1 id="logo"><a href="/">Artless</a></h1>
+<a id="support" href="#donate">Support the developer!</a>
 <input id="q" type="search" placeholder="Check if news is fake" onkeydown="if(event.key==='Enter')go()">
 <button onclick="go()">Check</button>
 <div id="out">
@@ -90,6 +94,13 @@ body{max-width:600px}
 - <b>No fact-check found:</b> Nobody we can search has rated this. It may be true or false.</p>
     <p><br><b>Please note:</b> Artless only repeats what fact-checkers have published. It matches by words and can make mistakes. No result doesn't mean the news is true. Kindly check the sources before sharing.</p>
   </div>
+</div>
+<div id="donate">
+  <h3>Support the developer</h3>
+  <p class="note">If Artless helped you, a small tip says thanks.</p>
+  <a href="upi://pay?pa=gugyftft@ptyes&pn=Artless&cu=INR">Tap to pay with a UPI app</a>
+  <img src="fonts/upi-qr.jpg" alt="UPI QR code for gugyftft@ptyes">
+  <p class="note">On a computer? Scan with your phone. UPI ID: gugyftft@ptyes</p>
 </div>
 <button id="top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>
