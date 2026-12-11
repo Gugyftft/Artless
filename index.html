@@ -55,6 +55,13 @@ button:active{transform:scale(.98);filter:brightness(1.2)}
 .v,.card,#out>.note{animation:in .3s ease both}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.v,.card,#out>.note{animation:none}input,button{transition:none}}
+.v.fake{border-color:#ff4d4d}
+.r-false{animation:pulse .6s ease-in-out .3s 1}
+.v .r-false{text-transform:uppercase;font-style:normal}
+.v.true{border-color:#66bb6a}
+#out>a{display:inline-block;margin:0 0 14px}
+@keyframes pulse{0%,50%,100%{text-shadow:none}25%,75%{color:#ff8080;text-shadow:0 0 6px #ff4d4d,0 0 14px #ff4d4d}}
+@media (prefers-reduced-motion:reduce){.r-false{animation:none}}
 </style>
 </head>
 <body>
@@ -112,7 +119,9 @@ function show(d) {
   const out = document.getElementById("out");
   out.textContent = "";
   const cls = d.kind === "false" ? "fake" : d.kind === "true" ? "true" : "cant";
-  out.appendChild(el("div", d.label, "v " + cls));
+  const v = el("div", undefined, "v " + cls);
+  d.label.split(/(False)/).forEach(t => v.appendChild(t === "False" ? el("span", t, "r-false") : document.createTextNode(t)));
+  out.appendChild(v);
   if (d.kind === "none" || d.kind === "similar") {
     out.appendChild(el("p", "Not finding a match doesn't make a claim true or false. Compare sources before sharing."));
   }
