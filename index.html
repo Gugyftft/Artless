@@ -140,6 +140,8 @@ function show(d) {
   const v = el("div", undefined, "v " + cls);
   d.label.split(/(False)/).forEach(t => v.appendChild(t === "False" ? el("span", t, "r-false") : document.createTextNode(t)));
   out.appendChild(v);
+  const words = document.getElementById("q").value.trim().split(/\s+/).filter(w => w.length > 2);
+  if (words.length < 2) out.appendChild(el("p", 'Too short to check. Add who did what, like "RBI banned 500 rupee notes".', "note"));
   if (d.kind === "none" || d.kind === "similar") {
     out.appendChild(el("p", "Not finding a match doesn't make a claim true or false. Compare sources before sharing."));
   }

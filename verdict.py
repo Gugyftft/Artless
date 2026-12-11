@@ -1,3 +1,4 @@
+import time
 from nltk.stem import PorterStemmer
 import re
 from factcheck import search_smart
@@ -137,14 +138,29 @@ def expand(claim):
     return claim
 
 def score(claim, fc):
-    return overlap(claim, fc) if same_subject(claim, fc) and not about_quote(claim, fc) else 0.0
+    s = overlap(claim, fc) if same_subject(claim, fc) and not about_quote(claim, fc) else 0.0
+    words = [w for w in re.findall(r"[a-z0-9]+", claim.lower()) if w not in STOPWORDS]
+    return min(s, 0.5) if len(words) < 2 else s
+
+_cache = {}
+
+def cached_search(q):
+    key = q.lower().strip()
+    hit = _cache.get(key)
+    if hit and time.time() - hit[0] < 6 * 3600:
+        return hit[1]
+    res = list(search_smart(q))
+    if len(_cache) > 2000:
+        _cache.clear()
+    _cache[key] = (time.time(), res)
+    return res
 
 def check(claim):
     seen, results = set(), []
     longer = expand(claim)
-    found = list(search_smart(claim))
+    found = list(cached_search(claim))
     if longer != claim:
-        found += search_smart(longer)
+        found += cached_search(longer)
     for c in found:
         for rev in c.get("claimReview", []):
             if not rev.get("url") or rev["url"] in seen:
