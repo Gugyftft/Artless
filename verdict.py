@@ -125,14 +125,7 @@ def full_name(short):
                 return name
     return None
 
-@lru_cache(maxsize=500)
-def suggest(claim):
-    query = urlencode({"action": "query", "list": "search", "srsearch": claim, "srinfo": "suggestion", "srlimit": 1, "format": "json"})
-    req = Request("https://en.wikipedia.org/w/api.php?" + query,
-                  headers={"User-Agent": "Artless/1.0 (https://github.com/Gugyftft/Artless)"})
-    with urlopen(req, timeout=2) as r:
-        s = json.load(r)["query"].get("searchinfo", {}).get("suggestion")
-    return s if s and s.lower() != claim.lower() else None
+from verdict import check, summarize
 
 def expand(claim):
     if claim.isupper():
