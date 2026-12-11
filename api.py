@@ -23,7 +23,7 @@ def allow(ip):
         now = time.time()
         while hits and now - hits[0][0] > 60:
             hits.popleft()
-        if len(hits) >= 60 or sum(who == ip for _, who in hits) >= 10:
+        if sum(who == ip for _, who in hits) >= 10:
             return False
         hits.append((now, ip))
         return True
@@ -45,7 +45,7 @@ def check_claim(request: Request, claim: str = Query(max_length=300)):
     if not allow(ip):
         raise HTTPException(429)
     try:
-        results = cached_check(" ".join(claim.lower().split()))
+        results = check(" ".join(claim.split()))
     except requests.RequestException:
         return JSONResponse(
             {"error": "The fact-check service isn't answering right now. Please try again later."},
