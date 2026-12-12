@@ -72,12 +72,14 @@ summary{cursor:pointer;color:#ff8a45}
 .shine{background:linear-gradient(90deg,#ff8a45 40%,#fff 50%,#ff8a45 60%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.6s ease-in-out .6s 2}
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.shine{animation:none;color:#ff8a45;background:none}}
-#tipbtn{position:fixed;right:16px;bottom:16px;width:52px;height:52px;max-width:none;margin:0;padding:0;display:none;align-items:center;justify-content:center;background:#0f1114;color:#ff5a00;border:1px solid #ff5a00;letter-spacing:1px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.6);transition:bottom .2s}
-body.searched #tipbtn{display:flex}
-#tipbtn.up{bottom:80px}
-dialog{max-width:560px;width:calc(100% - 32px);background:#0f1114;color:#eaeaea;border:1px solid #ff5a00;border-radius:0;padding:16px;max-height:85vh;overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.7)}
-@media (prefers-reduced-motion:reduce){#tipbtn{transition:none}}
+#tipwrap{position:fixed;right:16px;bottom:16px;display:none;flex-direction:column;align-items:flex-end;gap:8px;z-index:5}
+body.searched #tipwrap{display:flex}
+#tipwrap.up{bottom:80px}
+#tipbtn{width:52px;height:52px;max-width:none;margin:0;padding:0;display:flex;align-items:center;justify-content:center;background:#0f1114;color:#ff5a00;border:1px solid #ff5a00;letter-spacing:1px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#tippanel{width:min(320px,calc(100vw - 32px));box-sizing:border-box;max-height:0;opacity:0;overflow:hidden;padding:0 14px;border:0;background:rgba(15,17,20,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none;transition:max-height .25s,opacity .25s,padding .25s}
+#tipwrap.open #tippanel{max-height:60vh;opacity:1;padding:12px 14px;overflow:auto;border:1px solid rgba(255,90,0,.6);pointer-events:auto}
+#tippanel p,#tippanel ol{color:#fff;font-size:15px;margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){#tippanel{transition:none}}
 </style>
 </head>
 <body>
@@ -114,8 +116,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <img src="fonts/upi-qr.jpg" alt="UPI QR code for gugyftft@ptyes">
   <p class="note">On a computer? Scan with your phone.<br><span style="white-space:nowrap">UPI ID: gugyftft@ptyes</span></p>
 </div>
-<button id="tipbtn" aria-label="Tips for better results">Tip</button>
-<dialog id="tipdlg"><button id="tipclose">Close</button></dialog>
+<div id="tipwrap"><div id="tippanel"></div><button id="tipbtn" aria-label="Tips for better results">Tip</button></div>
 <button id="top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>
 const tips = document.querySelector("#out > .note").cloneNode(true);
@@ -125,15 +126,16 @@ if (matchMedia("(pointer:coarse)").matches) {
   sup.addEventListener("click", () => setTimeout(() => { if (!document.hidden) location.hash = "donate"; }, 1500));
 }
 const topBtn = document.getElementById("top");
-const tipBtn = document.getElementById("tipbtn"), tipDlg = document.getElementById("tipdlg"), tipClose = document.getElementById("tipclose");
-tipDlg.insertBefore(tips.cloneNode(true), tipClose);
-tipBtn.onclick = () => tipDlg.showModal();
-tipClose.onclick = () => tipDlg.close();
-tipDlg.addEventListener("click", e => { if (e.target === tipDlg) tipDlg.close(); });
+const tipWrap = document.getElementById("tipwrap"), tipBtn = document.getElementById("tipbtn"), tipPanel = document.getElementById("tippanel");
+tipPanel.appendChild(tips.querySelector("p").cloneNode(true));
+tipPanel.appendChild(tips.querySelector("ol").cloneNode(true));
+tipBtn.onclick = () => tipWrap.classList.toggle("open");
+document.addEventListener("click", e => { if (!tipWrap.contains(e.target)) tipWrap.classList.remove("open"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") tipWrap.classList.remove("open"); });
 window.addEventListener("scroll", () => {
   const down = window.scrollY > 300;
   topBtn.classList.toggle("show", down);
-  tipBtn.classList.toggle("up", down);
+  tipWrap.classList.toggle("up", down);
 }, { passive: true });
 topBtn.onclick = () => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 function el(tag, text, cls) {
