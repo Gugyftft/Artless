@@ -157,7 +157,7 @@ def cached_search(q):
     _cache[key] = (time.time(), res)
     return res
 
-def check(claim):
+def _check(claim):
     seen, results = set(), []
     longer = expand(claim)
     found = list(cached_search(claim))
@@ -181,7 +181,18 @@ def check(claim):
     return sorted(results, key=lambda r: -r["score"])
 
 
-if __name__ == "__main__":
+def check(claim):
+    results = _check(claim)
+    if any(r["score"] >= 0.6 for r in results):
+        return results
+    guess = " ".join(
+        w.upper() if w.isalpha() and 2 <= len(w) <= 5 and w.lower() not in STOPWORDS else w
+        for w in claim.split()
+    )
+    if guess == claim:
+        return results
+    retry = _check(guess)
+    return retry if any(r["score"] >= 0.6 for r in retry) else results
     claim = input("Claim: ")
     results = check(claim)
     matched = [r for r in results if r["score"] >= 0.6]
