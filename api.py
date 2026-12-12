@@ -1,3 +1,4 @@
+from verdict import check, summarize
 import threading
 import time
 from collections import deque
@@ -46,5 +47,7 @@ def check_claim(request: Request, claim: str = Query(max_length=300)):
             status_code=503,
         )
     matched = [r for r in results if r["score"] >= 0.6]
+    order = {"true": 0, "mixed": 1, "false": 2}
+    matched.sort(key=lambda r: (r["score"] < 1.0, order.get(r["rating"], 3), -r["score"]))
     related = [r for r in results if r["score"] < 0.6][:3]
     return {**summarize(matched), "matched": matched, "related": related}
